@@ -1,0 +1,364 @@
+"use client";
+
+import { useMemo, useState } from "react";
+import { BalanceChart } from "@/components/balance-chart";
+import { CommunityLink } from "@/components/community-link";
+import { GrokPlan } from "@/components/grok-plan";
+import { formatLongDate, formatMonthYear } from "@/lib/dates";
+import { buildGrokSummary } from "@/lib/grok";
+import { formatApr, formatMoney } from "@/lib/money";
+import type { PlanComparison, Simulation } from "@/lib/payoff";
+
+const PREVIEW_ROWS = 18;
+
+export function ResultsView({
+  plan,
+  communityUrl,
+}: {
+  plan: PlanComparison;
+  communityUrl: string | null;
+}) {
+  const [picked, setPicked] = useState<{ signature: string; strategy: "avalanche" | "snowball" } | null>(null);
+  const [expanded, setExpanded] = useState(false);
+  const summary = useMemo(() => buildGrokSummary(plan), [plan]);
+  const signature = JSON.stringify(summary);
+  const detail: "avalanche" | "snowball" =
+    picked && picked.signature === signature ? picked.strategy : (plan.recommended ?? "avalanche");
+  const simulation = detail === "snowball" ? plan.snowball : plan.avalanche;
+  const names = new Map(plan.cards.map((card) => [card.id, card.name]));
+
+  return (
+    <div id="results" className="space-y-6">
+      <div className="print-only">
+        <p className="font-display text-3xl text-ink">Harbor payoff plan</p>
+        <p className="mt-1 text-sm">Educational tool, not financial advice.</p>
+        <p className="mt-1 text-sm text-muted">Figures as of {formatLongDate(plan.asOf)}.</p>
+      </div>
+
+      {plan.belowMinimums && plan.recommended ? (
+        <p className="rounded-2xl border border-clay/30 bg-[#f8ece8] px-4 py-3 text-sm leading-6 text-ink" role="status">
+          Your monthly amount is {formatMoney(plan.shortfallCents)} short of the minimums (
+          {formatMoney(plan.minimumsDueCents)}). The dates below apply that amount anyway, in strategy order.
+          Paying under a minimum can add fees and a penalty APR. Those are not in this math.
+        </p>
+      ) : null}
+
+      <Recommendation plan={plan} />
+
+      <section className="rounded-2xl border border-line bg-card p-4 sm:p-5">
+        <h3 className="font-display text-2xl">Cards in this plan</h3>
+        <p className="mt-1 text-sm text-muted">
+          Monthly amount {formatMoney(plan.budgetCents)} · as of {formatLongDate(plan.asOf)}
+        </p>
+        <ul className="mt-4 divide-y divide-line">
+          {plan.cards.map((card) => (
+            <li key={card.id} className="py-3 text-sm">
+              <p className="font-semibold">{card.name}</p>
+              <p className="mt-1 text-muted">
+                {formatMoney(card.balanceCents)} at {formatApr(card.aprPercent)} · minimum{" "}
+                {formatMoney(card.minimumPaymentCents)}
+                {card.minimumWasEstimated ? " (estimated)" : ""}
+              </p>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <div className="grid gap-4 sm:grid-cols-2">
+        <MethodCard plan={plan} strategy="avalanche" active={detail === "avalanche"} onSelect={() => setPicked({ signature, strategy: "avalanche" })} />
+        <MethodCard plan={plan} strategy="snowball" active={detail === "snowball"} onSelect={() => setPicked({ signature, strategy: "snowball" })} />
+      </div>
+
+      <BalanceChart avalanche={plan.avalanche} snowball={plan.snowball} />
+      <Timeline plan={plan} simulation={simulation} />
+
+      <section id="schedule" className="rounded-2xl border border-line bg-card p-4 sm:p-5">
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <h3 className="font-display text-2xl">Month by month</h3>
+            <p className="mt-1 text-sm text-muted">
+              {detail === "avalanche" ? "Avalanche" : "Snowball"} · minimums first, then extra on the focus card.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => window.print()}
+            className="no-print rounded-full border border-line px-4 py-2 text-sm font-semibold text-ink hover:border-pine"
+          >
+            Print or save as PDF
+          </button>
+        </div>
+        <div className="mt-4 text-sm">
+          <p className="sr-only">
+            Monthly payment, interest, principal, and remaining balance for the {detail} method.
+          </p>
+          <div className="grid grid-cols-[3.2rem_1fr_1fr_1.15fr] gap-x-3 border-b border-line pb-2 text-[11px] font-semibold uppercase tracking-wide text-muted">
+            <span>Month</span>
+            <span>Payment</span>
+            <span>Interest</span>
+            <span>Balance</span>
+          </div>
+          <div className="divide-y divide-line/80">
+            {simulation.months.map((row, index) => (
+              <div
+                key={row.month}
+                className={`grid grid-cols-[3.2rem_1fr_1fr_1.15fr] gap-x-3 py-2 ${index >= PREVIEW_ROWS && !expanded ? "schedule-extra hidden" : ""}`}
+              >
+                <div>
+                  <p className="font-semibold">{row.month}</p>
+                  <p className="whitespace-nowrap text-[11px] leading-4 text-muted">{formatMonthYear(row.date)}</p>
+                </div>
+                <div>
+                  <p>{formatMoney(row.paymentCents)}</p>
+                  <p className={`text-[11px] leading-4 ${row.principalCents < 0 ? "text-clay" : "text-muted"}`}>
+                    {formatMoney(row.principalCents)} to principal
+                  </p>
+                </div>
+                <p className="pt-0.5">{formatMoney(row.interestCents)}</p>
+                <div>
+                  <p>{formatMoney(row.endingBalanceCents)}</p>
+                  <p className="text-[11px] leading-4 text-muted">
+                    {row.focusId ? `Extra to ${names.get(row.focusId) ?? "next card"}` : "Minimums only"}
+                  </p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+        {simulation.months.length > PREVIEW_ROWS ? (
+          <button
+            type="button"
+            onClick={() => setExpanded((value) => !value)}
+            className="no-print mt-3 text-sm font-semibold text-pine underline decoration-pine/30 underline-offset-4"
+          >
+            {expanded ? "Show fewer months" : `Show all ${simulation.months.length} months`}
+          </button>
+        ) : null}
+        {simulation.payoffMonths == null ? (
+          <p className="mt-3 text-sm text-muted">
+            {simulation.unfinishedReason === "balance_not_falling"
+              ? "The projection stops once the balance rises for three months in a row."
+              : "The projection stops at 50 years."}
+          </p>
+        ) : null}
+      </section>
+
+      <GrokPlan summary={summary} signature={signature} />
+
+      <CommunityLink
+        href={communityUrl}
+        className="inline-flex text-sm font-semibold text-pine underline decoration-pine/30 underline-offset-4"
+      />
+
+      <TakeItFurther plan={plan} />
+    </div>
+  );
+}
+
+function Recommendation({ plan }: { plan: PlanComparison }) {
+  if (!plan.recommended) {
+    return (
+      <section className="rounded-3xl bg-pine px-5 py-6 text-paper sm:px-7 sm:py-8">
+        <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#d7c4a4]">No debt-free date yet</p>
+        <h2 className="mt-2 font-display text-4xl leading-tight sm:text-5xl">The balance keeps growing</h2>
+        <p className="mt-4 max-w-xl text-sm leading-6 text-[#e7f3ee]">
+          Minimums add up to {formatMoney(plan.minimumsDueCents)}. At {formatMoney(plan.budgetCents)}, interest
+          outruns the payment. Add at least {formatMoney(plan.shortfallCents)} to cover every minimum. Until then,
+          these cards do not have a payoff date in this model.
+        </p>
+      </section>
+    );
+  }
+
+  const chosen = plan.recommended === "snowball" ? plan.snowball : plan.avalanche;
+  const other = plan.recommended === "snowball" ? plan.avalanche : plan.snowball;
+  const otherName = plan.recommended === "avalanche" ? "Snowball" : "Avalanche";
+  const name = plan.recommended === "avalanche" ? "Avalanche" : "Snowball";
+  const months = chosen.payoffMonths ?? 0;
+  const interestGap =
+    other.payoffMonths != null ? other.totalInterestCents - chosen.totalInterestCents : null;
+  const monthGap = other.payoffMonths != null ? other.payoffMonths - months : null;
+
+  let body = `${name} is the path with the least interest.`;
+  if (interestGap != null && interestGap > 0 && monthGap != null) {
+    const timing =
+      monthGap > 0
+        ? ` and finishes ${monthGap} ${monthGap === 1 ? "month" : "months"} sooner`
+        : monthGap < 0
+          ? `. ${otherName} finishes ${Math.abs(monthGap)} ${Math.abs(monthGap) === 1 ? "month" : "months"} sooner, and Harbor still follows the lower interest`
+          : " and takes the same number of months";
+    body = `${name} costs ${formatMoney(interestGap)} less in interest than ${otherName.toLowerCase()}${timing}.`;
+  } else if (interestGap === 0) {
+    body = "Both methods cost the same interest and the same time here. Avalanche is the one to follow: extra money goes to the highest APR.";
+  } else if (other.payoffMonths == null) {
+    body = `${otherName} does not pay these cards off on this budget. ${name} does.`;
+  }
+
+  return (
+    <section className="rounded-3xl bg-pine px-5 py-6 text-paper sm:px-7 sm:py-8">
+      <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#d7c4a4]">Recommended · {name}</p>
+      <h2 className="mt-2 font-display text-4xl leading-none sm:text-5xl">
+        {months} {months === 1 ? "month" : "months"}
+      </h2>
+      <p className="mt-2 text-lg text-[#f3e6d4]">
+        Debt-free {chosen.debtFreeDate ? formatLongDate(chosen.debtFreeDate) : "—"}
+      </p>
+      <p className="mt-4 max-w-xl text-sm leading-6 text-[#e7f3ee]">{body}</p>
+      <dl className="mt-6 grid gap-4 sm:grid-cols-3">
+        <Stat label="Total interest" value={formatMoney(chosen.totalInterestCents)} />
+        <Stat
+          label="Saved vs minimums"
+          value={
+            plan.interestSavedCents == null
+              ? plan.minimums.payoffMonths == null
+                ? "Minimums do not clear it"
+                : "—"
+              : formatMoney(plan.interestSavedCents)
+          }
+        />
+        <Stat label="Each month" value={formatMoney(plan.budgetCents)} />
+      </dl>
+      {plan.interestSavedCents == null && plan.minimums.payoffMonths == null ? (
+        <p className="mt-4 max-w-xl text-sm leading-6 text-[#d7c4a4]">
+          Paying only the minimums does not clear this debt in the projection
+          {plan.minimums.unfinishedReason === "balance_not_falling"
+            ? " — the balance rises."
+            : " within 50 years."}{" "}
+          Interest on that path, for the months that were simulated, is{" "}
+          {formatMoney(plan.minimums.totalInterestCents)}.
+        </p>
+      ) : null}
+    </section>
+  );
+}
+
+function Stat({ label, value }: { label: string; value: string }) {
+  return (
+    <div>
+      <dt className="text-xs uppercase tracking-[0.14em] text-[#d7c4a4]">{label}</dt>
+      <dd className="mt-1 font-display text-2xl">{value}</dd>
+    </div>
+  );
+}
+
+function MethodCard({
+  plan,
+  strategy,
+  active,
+  onSelect,
+}: {
+  plan: PlanComparison;
+  strategy: "avalanche" | "snowball";
+  active: boolean;
+  onSelect: () => void;
+}) {
+  const sim = strategy === "avalanche" ? plan.avalanche : plan.snowball;
+  const title = strategy === "avalanche" ? "Avalanche" : "Snowball";
+  const detail = strategy === "avalanche" ? "Highest APR first" : "Lowest balance first";
+  const recommended = plan.recommended === strategy;
+  return (
+    <button
+      type="button"
+      onClick={onSelect}
+      aria-pressed={active}
+      className={`rounded-2xl border p-4 text-left transition ${
+        active ? "border-pine bg-card shadow-[0_0_0_1px_#12352e]" : "border-line bg-card hover:border-pine/40"
+      }`}
+    >
+      <div className="flex items-center justify-between gap-2">
+        <p className="text-xs font-semibold uppercase tracking-[0.14em] text-muted">{detail}</p>
+        {recommended ? (
+          <span className="rounded-full bg-foam px-2 py-0.5 text-xs font-semibold text-pine">Least interest</span>
+        ) : null}
+      </div>
+      <h3 className="mt-2 font-display text-3xl">{title}</h3>
+      <p className="mt-2 text-lg">{outcome(sim)}</p>
+      <p className="mt-1 text-sm text-muted">
+        {sim.debtFreeDate ? formatLongDate(sim.debtFreeDate) : "No debt-free date"}
+      </p>
+      <p className="mt-3 text-sm">
+        {sim.payoffMonths == null ? "Interest while simulated" : "Total interest"}{" "}
+        <span className="font-semibold">{formatMoney(sim.totalInterestCents)}</span>
+      </p>
+    </button>
+  );
+}
+
+function outcome(sim: Simulation): string {
+  if (sim.payoffMonths == null) {
+    return sim.unfinishedReason === "balance_not_falling" ? "Balance keeps growing" : "Not within 50 years";
+  }
+  return `${sim.payoffMonths} ${sim.payoffMonths === 1 ? "month" : "months"}`;
+}
+
+function Timeline({ plan, simulation }: { plan: PlanComparison; simulation: Simulation }) {
+  const scale = Math.max(simulation.payoffMonths ?? simulation.months.length, 1);
+  const byId = new Map(plan.cards.map((card) => [card.id, card]));
+  const title = simulation.strategy === "snowball" ? "Snowball" : "Avalanche";
+  return (
+    <section className="rounded-2xl border border-line bg-card p-4 sm:p-5">
+      <h3 className="font-display text-2xl">When each card is paid off</h3>
+      <p className="mt-1 text-sm text-muted">{title} order. The bar runs to the month that card hits zero.</p>
+      <ol className="mt-5 space-y-4">
+        {simulation.order.map((id, index) => {
+          const card = byId.get(id);
+          const month = simulation.perCardPayoffMonth[id];
+          const width = month == null ? 100 : Math.max(8, Math.round((month / scale) * 100));
+          const row = month == null ? null : simulation.months[month - 1];
+          return (
+            <li key={id}>
+              <div className="flex items-baseline justify-between gap-3 text-sm">
+                <span className="font-semibold">
+                  {index + 1}. {card?.name ?? "Card"}
+                </span>
+                <span className="text-muted">
+                  {month == null
+                    ? "Not in this projection"
+                    : `Month ${month}${row ? ` · ${formatLongDate(row.date)}` : ""}`}
+                </span>
+              </div>
+              <div className="mt-2 h-2.5 overflow-hidden rounded-full bg-foam">
+                <div
+                  className={`h-full rounded-full ${simulation.strategy === "snowball" ? "bg-gold" : "bg-pine"}`}
+                  style={{ width: `${width}%` }}
+                />
+              </div>
+            </li>
+          );
+        })}
+      </ol>
+    </section>
+  );
+}
+
+function TakeItFurther({ plan }: { plan: PlanComparison }) {
+  const chosen = plan.recommended === "snowball" ? plan.snowball : plan.avalanche;
+  const order = chosen.order
+    .map((id) => plan.cards.find((card) => card.id === id)?.name)
+    .filter((name): name is string => Boolean(name));
+  const debtFree = chosen.debtFreeDate ? formatLongDate(chosen.debtFreeDate) : "No debt-free date on this monthly amount";
+
+  return (
+    <section id="take-it-further" className="rounded-2xl border border-dashed border-line px-4 py-5 sm:px-5">
+      <h3 className="font-display text-2xl">Take it further</h3>
+      <p className="mt-2 text-sm leading-6 text-muted">
+        Optional. If you have your own X Money account, you can type these figures in yourself. Harbor does not
+        connect to X Money or to any bank, and it never asks for those credentials.
+      </p>
+      <dl className="mt-4 grid gap-3 text-sm sm:grid-cols-3">
+        <div>
+          <dt className="text-xs uppercase tracking-[0.14em] text-muted">Monthly payment target</dt>
+          <dd className="mt-1 font-semibold">{formatMoney(plan.budgetCents)}</dd>
+        </div>
+        <div>
+          <dt className="text-xs uppercase tracking-[0.14em] text-muted">Payoff order</dt>
+          <dd className="mt-1 font-semibold">{order.join(", ") || "—"}</dd>
+        </div>
+        <div>
+          <dt className="text-xs uppercase tracking-[0.14em] text-muted">Debt-free date</dt>
+          <dd className="mt-1 font-semibold">{debtFree}</dd>
+        </div>
+      </dl>
+    </section>
+  );
+}
