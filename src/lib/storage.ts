@@ -3,8 +3,8 @@
 import { useMemo, useSyncExternalStore } from "react";
 import { emptyCard, type CardDraft } from "./draft";
 
-const KEY = "harbor-payoff-v1";
-const CHANGE = "harbor-draft-change";
+const KEY = "done-owing-payoff-v1";
+const CHANGE = "done-owing-draft-change";
 
 export type SavedDraft = {
   cards: CardDraft[];
@@ -73,7 +73,7 @@ function publish(raw: string) {
   window.dispatchEvent(new Event(CHANGE));
 }
 
-export function useHarborDraft(): [SavedDraft, (next: SavedDraft) => void, () => void] {
+export function useDoneOwingDraft(): [SavedDraft, (next: SavedDraft) => void, () => void] {
   const raw = useSyncExternalStore(subscribe, readStorage, () => "");
   const draft = useMemo(() => parseDraft(raw), [raw]);
   const save = (next: SavedDraft) => publish(JSON.stringify(next));

@@ -1,20 +1,20 @@
-# Harbor
+# Done Owing
 
-Harbor is a credit card payoff planner for people staring down high-interest balances. You enter each card and one monthly amount. The app compares the avalanche and snowball methods month by month, shows what you would pay in interest, and asks Grok for a plain-English game plan.
+Done Owing is a credit card payoff planner for people staring down high-interest balances. You enter each card and one monthly amount. The app compares the avalanche and snowball methods month by month, shows what you would pay in interest, and asks Grok for a plain-English game plan.
 
 It is an educational tool, not financial advice. The payoff math runs in the browser. Nothing is stored on a server.
 
-Harbor was built with Grok Build. The game plan is written by Grok.
+Done Owing was built with Grok Build. The game plan is written by Grok.
 
 ## What you can do
 
-- Add cards with a nickname, balance, APR, and minimum payment. If you don't know the minimum, Harbor estimates the greater of $25 or one month of interest plus 1% of the balance, and never more than the balance.
-- Enter the total you can put toward the cards each month. If that amount is below the sum of the minimums, Harbor says so and still shows the math. Paying under a minimum can trigger fees and a penalty APR that this model does not include.
-- Compare avalanche (highest APR first) and snowball (lowest balance first). Harbor recommends the path with the least interest, then the shortest time.
+- Add cards with a nickname, balance, APR, and minimum payment. If you don't know the minimum, Done Owing estimates the greater of $25 or one month of interest plus 1% of the balance, and never more than the balance.
+- Enter the total you can put toward the cards each month. If that amount is below the sum of the minimums, Done Owing says so and still shows the math. Paying under a minimum can trigger fees and a penalty APR that this model does not include.
+- Compare avalanche (highest APR first) and snowball (lowest balance first). Done Owing recommends the path with the least interest, then the shortest time.
 - See months to debt-free, the debt-free date, total interest, and interest saved compared with paying only the minimums.
 - Read a month-by-month schedule, a per-card payoff timeline, and a balance-over-time chart.
 - Ask Grok for a game plan: order of attack, monthly targets, milestones, questions to ask the card issuer (including balance-transfer and hardship programs), and a note on staying with it.
-- Print the plan or save it as a PDF. The last section, "Take it further," is optional. If you have your own X Money account, you can type the monthly payment target, payoff order, and debt-free date in yourself. Harbor does not connect to X Money or to any bank, and it never asks for those credentials.
+- Print the plan or save it as a PDF. The last section, "Take it further," is optional. If you have your own X Money account, you can type the monthly payment target, payoff order, and debt-free date in yourself. Done Owing does not connect to X Money or to any bank, and it never asks for those credentials.
 - Keep the cards in this browser, and clear them with **Reset**.
 
 ## How Grok is used
@@ -31,7 +31,7 @@ If `XAI_API_KEY` is not set, the game plan section says so in plain language. Ev
 You need Node.js 20 or newer.
 
 ```bash
-cd harbor
+cd done-owing
 npm install
 cp .env.example .env.local
 npm test
@@ -47,7 +47,7 @@ Open [http://localhost:3000](http://localhost:3000). **Try sample cards** loads 
 | `XAI_API_KEY` | No | Server-only key for the Grok game plan. Leave it unset and the math still runs. |
 | `NEXT_PUBLIC_COMMUNITY_URL` | No | Public http(s) URL for **Learn more and join the community**. The link is shown in the header, the footer, and at the end of the results and the printable report. Leave it unset, or set anything that is not an http(s) URL, and the link is hidden. |
 
-`NEXT_PUBLIC_COMMUNITY_URL` is read when the app is built, and when `next dev` starts. Change it, then restart the dev server or rebuild. The community site itself (educational pages and the community) can live on a separate Estage site later. Harbor only links there.
+`NEXT_PUBLIC_COMMUNITY_URL` is read when the app is built, and when `next dev` starts. Change it, then restart the dev server or rebuild. The community site itself (educational pages and the community) can live on a separate Estage site later. Done Owing only links there.
 
 Copy `.env.example` to `.env.local` for local work. Do not commit `.env.local` or a real key.
 
@@ -82,7 +82,7 @@ The unit tests cover the payoff engine and the pieces around it:
 
 ## Deploy
 
-Harbor is a Next.js app. A typical deploy is Vercel or any Node host that can run `next build` and `next start`.
+Done Owing is a Next.js app. A typical deploy is Vercel or any Node host that can run `next build` and `next start`.
 
 - Set `XAI_API_KEY` in the host's server environment. Do not expose it as `NEXT_PUBLIC_`.
 - Set `NEXT_PUBLIC_COMMUNITY_URL` at **build** time if you want the community link. Omit it and the link stays hidden.

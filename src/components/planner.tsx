@@ -7,13 +7,13 @@ import { emptyCard, resolveDraft, type CardDraft } from "@/lib/draft";
 import { comparePlans, estimateMinimumPaymentCents } from "@/lib/payoff";
 import { formatMoney, parseApr, parseMoneyToCents } from "@/lib/money";
 import { sampleDraft } from "@/lib/sample";
-import { useHarborDraft } from "@/lib/storage";
+import { useDoneOwingDraft } from "@/lib/storage";
 
 const fieldClass =
   "mt-1 w-full rounded-xl border border-line bg-white px-3 py-2.5 text-base text-ink outline-none placeholder:text-muted/60 focus:border-pine focus:ring-2 focus:ring-pine/20";
 
 export function Planner({ communityUrl }: { communityUrl: string | null }) {
-  const [draft, setDraft, resetDraft] = useHarborDraft();
+  const [draft, setDraft, resetDraft] = useDoneOwingDraft();
   const { cards, budget } = draft;
   const [showErrors, setShowErrors] = useState(false);
   const [touched, setTouched] = useState<Record<string, boolean>>({});
@@ -67,7 +67,7 @@ export function Planner({ communityUrl }: { communityUrl: string | null }) {
             <Mark />
             <div>
               <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#d7c4a4]">Credit card payoff</p>
-              <p className="font-display text-4xl leading-none">Harbor</p>
+              <p className="font-display text-4xl leading-none">Done Owing</p>
             </div>
           </div>
           <div className="flex flex-col items-start gap-2 lg:items-end">
@@ -86,7 +86,7 @@ export function Planner({ communityUrl }: { communityUrl: string | null }) {
             A month-by-month plan out of credit card debt.
           </h1>
           <p className="mt-4 text-lg leading-8 text-muted">
-            Enter each card and the total you can pay every month. Harbor compares avalanche and snowball, shows
+            Enter each card and the total you can pay every month. Done Owing compares avalanche and snowball, shows
             the interest you can avoid, and Grok writes a plain-English game plan from those results.
           </p>
           <p className="mt-3 text-sm leading-6 text-ink">
@@ -287,7 +287,7 @@ export function Planner({ communityUrl }: { communityUrl: string | null }) {
         <div className="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-6 text-sm text-muted sm:px-6">
           <p>Educational tool, not financial advice. Your numbers stay in this browser unless you ask Grok for a plan.</p>
           <p>
-            The game plan is written by Grok. Harbor was built with Grok Build. Payoff math does not leave this page
+            The game plan is written by Grok. Done Owing was built with Grok Build. Payoff math does not leave this page
             except as the calculated summary sent for that plan.
           </p>
           <div className="flex flex-wrap items-center gap-4">

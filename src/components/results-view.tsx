@@ -30,7 +30,7 @@ export function ResultsView({
   return (
     <div id="results" className="space-y-6">
       <div className="print-only">
-        <p className="font-display text-3xl text-ink">Harbor payoff plan</p>
+        <p className="font-display text-3xl text-ink">Done Owing payoff plan</p>
         <p className="mt-1 text-sm">Educational tool, not financial advice.</p>
         <p className="mt-1 text-sm text-muted">Figures as of {formatLongDate(plan.asOf)}.</p>
       </div>
@@ -185,7 +185,7 @@ function Recommendation({ plan }: { plan: PlanComparison }) {
       monthGap > 0
         ? ` and finishes ${monthGap} ${monthGap === 1 ? "month" : "months"} sooner`
         : monthGap < 0
-          ? `. ${otherName} finishes ${Math.abs(monthGap)} ${Math.abs(monthGap) === 1 ? "month" : "months"} sooner, and Harbor still follows the lower interest`
+          ? `. ${otherName} finishes ${Math.abs(monthGap)} ${Math.abs(monthGap) === 1 ? "month" : "months"} sooner, and Done Owing still follows the lower interest`
           : " and takes the same number of months";
     body = `${name} costs ${formatMoney(interestGap)} less in interest than ${otherName.toLowerCase()}${timing}.`;
   } else if (interestGap === 0) {
@@ -342,7 +342,7 @@ function TakeItFurther({ plan }: { plan: PlanComparison }) {
     <section id="take-it-further" className="rounded-2xl border border-dashed border-line px-4 py-5 sm:px-5">
       <h3 className="font-display text-2xl">Take it further</h3>
       <p className="mt-2 text-sm leading-6 text-muted">
-        Optional. If you have your own X Money account, you can type these figures in yourself. Harbor does not
+        Optional. If you have your own X Money account, you can type these figures in yourself. Done Owing does not
         connect to X Money or to any bank, and it never asks for those credentials.
       </p>
       <dl className="mt-4 grid gap-3 text-sm sm:grid-cols-3">
