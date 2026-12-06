@@ -54,7 +54,7 @@ export async function POST(request: Request) {
       ok: false,
       configured: false,
       message:
-        "XAI_API_KEY is not set on the server. Add it to the environment to generate a Grok game plan. The payoff math above does not use the key and is still complete.",
+        "The written game plan needs a Grok API key on the server. All of the payoff math on this page still works in your browser.",
     });
   }
 

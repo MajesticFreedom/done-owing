@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { GROK_MODEL, type GamePlan, type GrokSummary } from "@/lib/grok";
+import { type GamePlan, type GrokSummary } from "@/lib/grok";
 
 type PlanResponse =
   | { ok: true; configured: true; plan: GamePlan }
@@ -56,17 +56,15 @@ export function GrokPlan({ summary, signature }: { summary: GrokSummary; signatu
   }
 
   const stale = plan != null && planSignature !== signature;
-  const missingKey =
-    configured === false ||
-    (status === "error" && message?.includes("XAI_API_KEY"));
+  const missingKey = configured === false;
 
   return (
     <section id="grok-plan" className="rounded-2xl border border-gold/40 bg-[#fbf6ee] p-5 sm:p-6">
       <p className="text-xs font-semibold uppercase tracking-[0.16em] text-gold">Powered by Grok</p>
       <h3 className="mt-2 font-display text-3xl text-ink">Your Grok game plan</h3>
       <p className="mt-2 max-w-2xl text-sm leading-6 text-muted">
-        Grok {GROK_MODEL} writes this from the calculated summary only: nicknames, balances, APRs, minimums,
-        and payoff figures. It never receives your name or account numbers.
+        Grok writes this from the calculated summary only: nicknames, balances, APRs, minimums, and payoff
+        figures. It never receives your name or account numbers.
       </p>
 
       {configured === null && status === "idle" ? (
@@ -75,9 +73,8 @@ export function GrokPlan({ summary, signature }: { summary: GrokSummary; signatu
 
       {missingKey ? (
         <p className="mt-4 rounded-xl border border-gold/30 bg-white px-4 py-3 text-sm leading-6 text-ink" role="status">
-          XAI_API_KEY is not set on the server, so there is no written game plan yet. Add the key to the
-          environment and restart, then ask again. Every payoff figure on this page is still calculated in
-          your browser and does not depend on Grok.
+          The written game plan needs a Grok API key on the server. All of the payoff math on this page still
+          works in your browser.
         </p>
       ) : null}
 
