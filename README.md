@@ -1,10 +1,12 @@
 # Done Owing
 
-Done Owing is a credit card payoff planner for people staring down high-interest balances. You enter each card and one monthly amount. The app compares the avalanche and snowball methods month by month, shows what you would pay in interest, and asks Grok for a plain-English game plan.
+Done Owing is a credit card payoff planner built with Grok. You enter each card and a monthly amount. The app compares avalanche and snowball, shows months to debt-free, interest avoided versus paying only the minimums, a month-by-month schedule, a per-card timeline, and a balance chart. Grok writes a plain-English game plan from those results. You can print the plan or save it as a PDF. There is no account. The payoff math runs in the browser. If you ask for a game plan, only a calculated summary is sent to the Grok API — nicknames, balances, APRs, minimums, and payoff figures, not a name, email, or account numbers. It is an educational tool, not financial advice.
 
-It is an educational tool, not financial advice. The payoff math runs in the browser. Nothing is stored on a server.
+The planner was built with Grok Build. The written game plan is powered by Grok, from xAI. I am an Estage developer and founding member. Done Owing is a Majestic Freedom project. Next I want to add an Estage front end and community around the app.
 
-Done Owing was built with Grok Build. The game plan is written by Grok.
+Live app: https://done-owing.majesticfreedom.com
+Brand page: https://majesticfreedom.com/done-owing
+Source: https://github.com/MajesticFreedom/done-owing
 
 ## What you can do
 
@@ -26,7 +28,23 @@ Two different things are true:
 
 If `XAI_API_KEY` is not set, the game plan section says so in plain language. Every chart, date, and interest figure still works. The key is read only on the server. It is never sent to the browser and it is not prefixed with `NEXT_PUBLIC_`.
 
-## Run it locally
+## Privacy
+
+Calculations stay in the browser. The only network call that carries your figures is `POST /api/plan`, and only after you ask for a game plan. That route does not write a database, a file, or a log of the summary. Optional `localStorage` keeps the form on this device until you press **Reset**.
+
+## How the payoff math works
+
+Each month, in order:
+
+1. Interest accrues at APR ÷ 12, rounded to the nearest cent.
+2. Minimums are paid on every card that still has a balance.
+3. Whatever is left goes to the target card, then spills to the next card in the same month.
+
+Avalanche locks onto the highest APR first. Snowball locks onto the lowest starting balance first. The order does not reshuffle. When a card hits zero, later months stop reserving its minimum, so that money joins the extra payment. The minimums-only path ignores your budget and pays each stated minimum. It is the baseline for "interest saved."
+
+The model does not include fees, penalty rates, or promotional expirations.
+
+## Run locally
 
 You need Node.js 20 or newer.
 
@@ -50,22 +68,6 @@ Open [http://localhost:3000](http://localhost:3000). **Try sample cards** loads 
 `NEXT_PUBLIC_COMMUNITY_URL` is read when the app is built, and when `next dev` starts. Change it, then restart the dev server or rebuild. The community site itself (educational pages and the community) can live on a separate Estage site later. Done Owing only links there.
 
 Copy `.env.example` to `.env.local` for local work. Do not commit `.env.local` or a real key.
-
-## Privacy
-
-Calculations stay in the browser. The only network call that carries your figures is `POST /api/plan`, and only after you ask for a game plan. That route does not write a database, a file, or a log of the summary. Optional `localStorage` keeps the form on this device until you press **Reset**.
-
-## How the payoff math works
-
-Each month, in order:
-
-1. Interest accrues at APR ÷ 12, rounded to the nearest cent.
-2. Minimums are paid on every card that still has a balance.
-3. Whatever is left goes to the target card, then spills to the next card in the same month.
-
-Avalanche locks onto the highest APR first. Snowball locks onto the lowest starting balance first. The order does not reshuffle. When a card hits zero, later months stop reserving its minimum, so that money joins the extra payment. The minimums-only path ignores your budget and pays each stated minimum. It is the baseline for "interest saved."
-
-The model does not include fees, penalty rates, or promotional expirations.
 
 ## Tests
 
