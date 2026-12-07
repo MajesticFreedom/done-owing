@@ -59,20 +59,20 @@ export function GrokPlan({ summary, signature }: { summary: GrokSummary; signatu
   const missingKey = configured === false;
 
   return (
-    <section id="grok-plan" className="rounded-2xl border border-gold/40 bg-[#fbf6ee] p-5 sm:p-6">
-      <p className="text-xs font-semibold uppercase tracking-[0.16em] text-gold">Powered by Grok</p>
-      <h3 className="mt-2 font-display text-3xl text-ink">Your Grok game plan</h3>
-      <p className="mt-2 max-w-2xl text-sm leading-6 text-muted">
+    <section id="grok-plan" className="rounded-xl border border-gold/40 bg-surface p-5 sm:p-6">
+      <p className="font-heading text-xs font-semibold uppercase tracking-[0.2em] text-gold">Powered by Grok</p>
+      <h3 className="mt-2 font-heading text-3xl font-semibold tracking-tight text-foreground">Your Grok game plan</h3>
+      <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground">
         Grok writes this from the calculated summary only: nicknames, balances, APRs, minimums, and payoff
         figures. It never receives your name or account numbers.
       </p>
 
       {configured === null && status === "idle" ? (
-        <p className="mt-4 text-sm text-muted">Checking whether Grok is configured…</p>
+        <p className="mt-4 text-sm text-muted-foreground">Checking whether Grok is configured…</p>
       ) : null}
 
       {missingKey ? (
-        <p className="mt-4 rounded-xl border border-gold/30 bg-white px-4 py-3 text-sm leading-6 text-ink" role="status">
+        <p className="mt-4 rounded-md border border-gold/40 bg-background px-4 py-3 text-sm leading-relaxed text-foreground" role="status">
           The written game plan needs a Grok API key on the server. All of the payoff math on this page still
           works in your browser.
         </p>
@@ -83,7 +83,7 @@ export function GrokPlan({ summary, signature }: { summary: GrokSummary; signatu
           type="button"
           onClick={writePlan}
           disabled={status === "loading"}
-          className="mt-4 inline-flex items-center justify-center rounded-full bg-pine px-5 py-2.5 text-sm font-semibold text-paper transition hover:bg-pine-bright disabled:cursor-wait disabled:opacity-70"
+          className="lift mt-4 inline-flex items-center justify-center rounded-md bg-action px-5 py-2.5 text-sm font-semibold text-white transition duration-200 hover:-translate-y-0.5 hover:bg-action-hover disabled:cursor-wait disabled:opacity-70 disabled:hover:translate-y-0 disabled:hover:bg-action"
         >
           {status === "loading" ? "Writing your plan…" : plan ? "Write an updated plan" : "Write my game plan"}
         </button>
@@ -94,7 +94,7 @@ export function GrokPlan({ summary, signature }: { summary: GrokSummary; signatu
       ) : null}
 
       {status === "error" && message && !missingKey ? (
-        <p className="mt-4 text-sm leading-6 text-clay" role="status">
+        <p className="mt-4 text-sm leading-relaxed text-danger" role="status">
           {message}
         </p>
       ) : null}
@@ -106,11 +106,11 @@ export function GrokPlan({ summary, signature }: { summary: GrokSummary; signatu
 
 function PlanBody({ plan }: { plan: GamePlan }) {
   return (
-    <div className="mt-5 space-y-5 text-[15px] leading-7 text-ink">
-      <p className="font-display text-2xl leading-snug">{plan.headline}</p>
+    <div className="mt-5 space-y-5 text-[15px] leading-7 text-foreground">
+      <p className="font-heading text-2xl font-semibold leading-snug tracking-tight">{plan.headline}</p>
       {plan.orderOfAttack ? (
         <div>
-          <h4 className="text-xs font-semibold uppercase tracking-[0.14em] text-muted">Order of attack</h4>
+          <h4 className="font-heading text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">Order of attack</h4>
           <p className="mt-1">{plan.orderOfAttack}</p>
         </div>
       ) : null}
@@ -119,7 +119,7 @@ function PlanBody({ plan }: { plan: GamePlan }) {
       <PlanList title="Questions to ask the issuer" items={plan.issuerQuestions} />
       {plan.stayingMotivated ? (
         <div>
-          <h4 className="text-xs font-semibold uppercase tracking-[0.14em] text-muted">Staying with it</h4>
+          <h4 className="font-heading text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">Staying with it</h4>
           <p className="mt-1">{plan.stayingMotivated}</p>
         </div>
       ) : null}
@@ -131,10 +131,10 @@ function PlanList({ title, items }: { title: string; items: string[] }) {
   if (items.length === 0) return null;
   return (
     <div>
-      <h4 className="text-xs font-semibold uppercase tracking-[0.14em] text-muted">{title}</h4>
+      <h4 className="font-heading text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">{title}</h4>
       <ul className="mt-2 space-y-2">
         {items.map((item, index) => (
-          <li key={`${title}-${index}`} className="border-l-2 border-pine/30 pl-3">
+          <li key={`${title}-${index}`} className="border-l-2 border-accent/40 pl-3">
             {item}
           </li>
         ))}

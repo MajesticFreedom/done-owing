@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from "react";
 import { formatMoney } from "@/lib/money";
 import type { Simulation } from "@/lib/payoff";
 
@@ -54,7 +55,22 @@ export function BalanceChart({
 
   const width = 640;
   const height = 280;
-  const pad = { left: 58, right: 16, top: 16, bottom: 32 };
+  const pad = { left: 108, right: 20, top: 32, bottom: 52 };
+  const svgRef = useRef<SVGSVGElement>(null);
+  const [labelSize, setLabelSize] = useState(15);
+
+  useEffect(() => {
+    const svg = svgRef.current;
+    if (!svg) return;
+    const update = () => {
+      const box = svg.getBoundingClientRect();
+      if (box.width > 0) setLabelSize((12 * width) / box.width);
+    };
+    update();
+    const observer = new ResizeObserver(update);
+    observer.observe(svg);
+    return () => observer.disconnect();
+  }, [width]);
   const innerW = width - pad.left - pad.right;
   const innerH = height - pad.top - pad.bottom;
   const xAt = (month: number) => pad.left + (months === 0 ? 0 : (month / months) * innerW);
@@ -68,15 +84,15 @@ export function BalanceChart({
   }.`;
 
   return (
-    <figure className="rounded-2xl border border-line bg-card p-4 sm:p-5">
+    <figure className="rounded-xl border border-border bg-surface p-4 sm:p-6">
       <figcaption className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h3 className="font-display text-2xl text-ink">Balance over time</h3>
-          <p className="mt-1 text-sm text-muted">Both methods, from this month to the end of the projection.</p>
+          <h3 className="font-heading text-2xl font-semibold tracking-tight text-foreground">Balance over time</h3>
+          <p className="mt-1 text-sm text-muted-foreground">Both methods, from this month to the end of the projection.</p>
         </div>
         <div className="flex gap-4 text-sm">
           <span className="inline-flex items-center gap-2">
-            <span className="h-0.5 w-6 bg-pine" />
+            <span className="h-0.5 w-6 bg-primary" />
             Avalanche
           </span>
           <span className="inline-flex items-center gap-2">
@@ -86,6 +102,7 @@ export function BalanceChart({
         </div>
       </figcaption>
       <svg
+        ref={svgRef}
         viewBox={`0 0 ${width} ${height}`}
         className="mt-4 h-auto w-full"
         role="img"
@@ -96,8 +113,8 @@ export function BalanceChart({
           const y = yAt(value);
           return (
             <g key={tick}>
-              <line x1={pad.left} x2={width - pad.right} y1={y} y2={y} stroke="#e3dacb" strokeWidth="1" />
-              <text x={pad.left - 8} y={y + 4} textAnchor="end" fontSize="12" fill="#5c675f">
+              <line x1={pad.left} x2={width - pad.right} y1={y} y2={y} stroke="var(--color-border)" strokeWidth="1" />
+              <text className="chart-axis" x={pad.left - 12} y={y + labelSize * 0.35} textAnchor="end" fontSize={labelSize}>
                 {compactMoney(value)}
               </text>
             </g>
@@ -105,7 +122,7 @@ export function BalanceChart({
         })}
         <polyline
           fill="none"
-          stroke="#12352e"
+          stroke="var(--color-primary)"
           strokeWidth="2.5"
           strokeLinejoin="round"
           strokeLinecap="round"
@@ -113,25 +130,25 @@ export function BalanceChart({
         />
         <polyline
           fill="none"
-          stroke="#8d6230"
+          stroke="var(--color-gold)"
           strokeWidth="2.5"
           strokeDasharray="7 5"
           strokeLinejoin="round"
           strokeLinecap="round"
           points={polyline(snowballPoints, xAt, yAt)}
         />
-        <text x={pad.left} y={height - 8} fontSize="12" fill="#5c675f">
+        <text className="chart-axis" x={pad.left} y={height - 16} fontSize={labelSize}>
           Start
         </text>
-        <text x={xAt(midMonth)} y={height - 8} textAnchor="middle" fontSize="12" fill="#5c675f">
+        <text className="chart-axis" x={xAt(midMonth)} y={height - 16} textAnchor="middle" fontSize={labelSize}>
           Month {midMonth}
         </text>
-        <text x={width - pad.right} y={height - 8} textAnchor="end" fontSize="12" fill="#5c675f">
+        <text className="chart-axis" x={width - pad.right} y={height - 16} textAnchor="end" fontSize={labelSize}>
           Month {months}
         </text>
       </svg>
       {full > months ? (
-        <p className="mt-2 text-sm text-muted">Showing the first {months} months of a longer projection.</p>
+        <p className="mt-2 text-sm text-muted-foreground">Showing the first {months} months of a longer projection.</p>
       ) : null}
     </figure>
   );
