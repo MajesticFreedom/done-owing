@@ -10,7 +10,13 @@ import { sampleDraft } from "@/lib/sample";
 import { useDoneOwingDraft } from "@/lib/storage";
 
 const fieldClass =
-  "mt-1 w-full rounded-xl border border-line bg-white px-3 py-2.5 text-base text-ink outline-none placeholder:text-muted/60 focus:border-pine focus:ring-2 focus:ring-pine/20";
+  "mt-1 w-full rounded-md border border-border bg-background px-3 py-2.5 text-base text-foreground outline-none placeholder:text-muted-foreground focus:border-accent";
+
+const primaryButtonClass =
+  "lift inline-flex w-full items-center justify-center rounded-md bg-action px-5 py-3 text-sm font-semibold text-white transition duration-200 hover:-translate-y-0.5 hover:bg-action-hover";
+
+const secondaryButtonClass =
+  "inline-flex items-center justify-center rounded-md border border-border bg-surface px-3 py-1.5 text-sm font-semibold text-foreground transition duration-200 hover:border-primary hover:bg-surface-hover";
 
 export function Planner({ communityUrl }: { communityUrl: string | null }) {
   const [draft, setDraft, resetDraft] = useDoneOwingDraft();
@@ -54,55 +60,49 @@ export function Planner({ communityUrl }: { communityUrl: string | null }) {
   const visible = (key: string) => showErrors || touched[key];
 
   return (
-    <div className="min-h-full bg-paper text-ink">
+    <div className="min-h-full bg-radial-glow text-foreground">
       <a
         href="#planner"
-        className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-20 focus:rounded-full focus:bg-white focus:px-3 focus:py-2"
+        className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-20 focus:rounded-md focus:bg-surface focus:px-3 focus:py-2 focus:text-foreground"
       >
         Skip to your cards
       </a>
-      <header className="no-print bg-pine text-paper">
-        <div className="mx-auto flex max-w-6xl flex-col gap-5 px-4 py-6 sm:px-6 lg:flex-row lg:items-end lg:justify-between">
-          <div className="flex items-center gap-3">
-            <Mark />
-            <div>
-              <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#d7c4a4]">Credit card payoff</p>
-              <p className="font-display text-4xl leading-none">Done Owing</p>
-            </div>
-          </div>
-          <div className="flex flex-col items-start gap-2 lg:items-end">
-            <p className="rounded-full border border-white/25 px-3 py-1 text-sm">Educational tool, not financial advice</p>
-            <CommunityLink
-              href={communityUrl}
-              className="text-sm text-[#f3e6d4] underline decoration-white/30 underline-offset-4"
-            />
-          </div>
+      <header className="no-print border-b border-border/60 bg-background/80 backdrop-blur-sm">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-6 py-4">
+          <p className="font-heading text-lg font-semibold tracking-tight sm:text-xl">Done Owing</p>
+          <CommunityLink
+            href={communityUrl}
+            className="text-sm font-semibold text-accent underline decoration-accent/40 underline-offset-4 hover:text-accent-hover"
+          />
         </div>
       </header>
 
-      <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10">
-        <section className="no-print max-w-2xl">
-          <h1 className="font-display text-4xl leading-tight text-ink sm:text-5xl">
+      <main className="mx-auto max-w-6xl px-6 py-12 md:py-16">
+        <section className="no-print mx-auto flex max-w-3xl flex-col items-center gap-5 text-center">
+          <p className="font-heading text-xs font-semibold uppercase tracking-[0.28em] text-accent sm:tracking-[0.4em]">
+            A Majestic Freedom project
+          </p>
+          <h1 className="font-heading text-4xl font-semibold leading-[1.08] tracking-tight md:text-6xl">
             A month-by-month plan out of credit card debt.
           </h1>
-          <p className="mt-4 text-lg leading-8 text-muted">
+          <p className="max-w-2xl text-base leading-relaxed text-muted-foreground md:text-lg">
             Enter each card and the total you can pay every month. Done Owing compares avalanche and snowball, shows
             the interest you can avoid, and Grok writes a plain-English game plan from those results.
           </p>
-          <p className="mt-3 text-sm leading-6 text-ink">
+          <p className="max-w-xl text-sm leading-relaxed text-muted-foreground">
             Educational tool, not financial advice. The math stays in this browser. Nothing is stored on a server.
           </p>
         </section>
 
-        <div className="mt-8 grid min-w-0 items-start gap-8 lg:grid-cols-[minmax(0,0.92fr)_minmax(0,1.08fr)] print:mt-0 print:block">
+        <div className="mt-12 grid min-w-0 items-start gap-8 lg:grid-cols-[minmax(0,0.92fr)_minmax(0,1.08fr)] print:mt-0 print:block">
           <form id="planner" onSubmit={onSubmit} className="no-print min-w-0 space-y-4 lg:sticky lg:top-6 lg:max-h-[calc(100vh-3rem)] lg:overflow-auto lg:pr-1">
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <h2 className="font-display text-3xl">Your cards</h2>
+              <h2 className="font-heading text-3xl font-semibold tracking-tight">Your cards</h2>
               <div className="flex gap-2">
-                <button type="button" onClick={loadSample} className="rounded-full border border-line bg-card px-3 py-1.5 text-sm font-semibold hover:border-pine">
+                <button type="button" onClick={loadSample} className={secondaryButtonClass}>
                   Try sample cards
                 </button>
-                <button type="button" onClick={reset} className="rounded-full px-3 py-1.5 text-sm font-semibold text-muted hover:text-ink">
+                <button type="button" onClick={reset} className="rounded-md px-3 py-1.5 text-sm font-semibold text-muted-foreground hover:text-foreground">
                   Reset
                 </button>
               </div>
@@ -118,8 +118,8 @@ export function Planner({ communityUrl }: { communityUrl: string | null }) {
                   ? estimateMinimumPaymentCents(balanceCents, apr)
                   : null;
               return (
-                <fieldset key={card.id} className="rounded-2xl border border-line bg-card p-4 sm:p-5">
-                  <legend className="px-1 text-xs font-semibold uppercase tracking-[0.16em] text-gold">
+                <fieldset key={card.id} className="rounded-xl border border-border bg-surface p-4 sm:p-6">
+                  <legend className="px-1 font-heading text-xs font-semibold uppercase tracking-[0.2em] text-accent">
                     Card {index + 1}
                   </legend>
                   <div className="mt-2 grid gap-3 sm:grid-cols-2">
@@ -163,7 +163,7 @@ export function Planner({ communityUrl }: { communityUrl: string | null }) {
                       <label className="flex items-start gap-2 text-sm">
                         <input
                           type="checkbox"
-                          className="mt-1 size-4 accent-pine"
+                          className="mt-1 size-4 accent-primary"
                           checked={card.estimateMinimum}
                           onChange={(event) => update(card.id, { estimateMinimum: event.target.checked })}
                         />
@@ -173,7 +173,7 @@ export function Planner({ communityUrl }: { communityUrl: string | null }) {
                         </span>
                       </label>
                       {estimate != null ? (
-                        <p className="mt-2 text-sm text-pine">Estimated minimum {formatMoney(estimate)}</p>
+                        <p className="mt-2 text-sm text-accent">Estimated minimum {formatMoney(estimate)}</p>
                       ) : null}
                       {card.estimateMinimum ? null : (
                         <label className="mt-3 block text-sm font-medium">
@@ -199,7 +199,7 @@ export function Planner({ communityUrl }: { communityUrl: string | null }) {
                   <button
                     type="button"
                     onClick={() => setDraft({ budget, cards: cards.filter((item) => item.id !== card.id) })}
-                    className="mt-3 text-sm font-semibold text-muted hover:text-clay"
+                    className="mt-3 text-sm font-semibold text-muted-foreground hover:text-danger"
                   >
                     Remove card
                   </button>
@@ -213,12 +213,12 @@ export function Planner({ communityUrl }: { communityUrl: string | null }) {
                 if (cards.length >= 15) return;
                 setDraft({ budget, cards: [...cards, emptyCard(crypto.randomUUID())] });
               }}
-              className="w-full rounded-2xl border border-dashed border-pine/40 bg-foam/60 px-4 py-3 text-sm font-semibold text-pine hover:border-pine"
+              className="w-full rounded-xl border border-dashed border-primary/40 bg-surface px-4 py-3 text-sm font-semibold text-accent transition duration-200 hover:border-primary hover:bg-surface-hover"
             >
               Add another card
             </button>
 
-            <div className="rounded-2xl bg-foam px-4 py-4 sm:px-5">
+            <div className="rounded-xl border border-border bg-muted px-4 py-4 sm:px-5">
               <label className="block text-sm font-semibold" htmlFor="monthly-budget">
                 Total you can put toward these cards each month
               </label>
@@ -235,14 +235,14 @@ export function Planner({ communityUrl }: { communityUrl: string | null }) {
                 <FieldError>{resolved.budgetError}</FieldError>
               ) : null}
               {plan?.belowMinimums ? (
-                <p className="mt-2 text-sm leading-6 text-clay" role="status">
+                <p className="mt-2 text-sm leading-relaxed text-danger" role="status">
                   Minimums add up to {formatMoney(plan.minimumsDueCents)}. This amount is short by{" "}
                   {formatMoney(plan.shortfallCents)}. Paying under the minimum can trigger fees this planner does
                   not include.
                 </p>
               ) : null}
               {plan && !plan.belowMinimums ? (
-                <p className="mt-2 text-sm leading-6 text-pine">
+                <p className="mt-2 text-sm leading-relaxed text-accent">
                   Minimums add up to {formatMoney(plan.minimumsDueCents)}. This covers them, and the rest goes to
                   one card at a time.
                 </p>
@@ -251,13 +251,18 @@ export function Planner({ communityUrl }: { communityUrl: string | null }) {
 
             <button
               type="submit"
-              className="w-full rounded-full bg-pine px-5 py-3 text-sm font-semibold text-paper hover:bg-pine-bright"
+              className={primaryButtonClass}
             >
               See my payoff plan
             </button>
 
-            <details className="rounded-2xl border border-line bg-card px-4 py-3 text-sm leading-6 text-muted">
-              <summary className="cursor-pointer font-semibold text-ink">How the math works</summary>
+            <details className="group rounded-xl border border-border bg-surface px-6 py-5 text-sm leading-relaxed text-muted-foreground">
+              <summary className="flex cursor-pointer items-center justify-between gap-4 font-heading font-semibold text-foreground">
+                How the math works
+                <span aria-hidden="true" className="text-gold transition-transform duration-200 group-open:rotate-45">
+                  +
+                </span>
+              </summary>
               <p className="mt-2">
                 Each month, interest is the balance times the APR, divided by 12 and by 100, rounded to the cent. Minimums are paid on every card
                 that still has a balance. Leftover money goes to the highest APR (avalanche) or the lowest starting
@@ -271,9 +276,9 @@ export function Planner({ communityUrl }: { communityUrl: string | null }) {
             {plan ? (
               <ResultsView plan={plan} communityUrl={communityUrl} />
             ) : (
-              <aside className="rounded-3xl border border-dashed border-line bg-card px-5 py-8 text-muted">
-                <h2 className="font-display text-3xl text-ink">The comparison will land here.</h2>
-                <p className="mt-3 max-w-md text-sm leading-6">
+              <aside className="rounded-xl border border-dashed border-border bg-surface px-6 py-8 text-muted-foreground">
+                <h2 className="font-heading text-3xl font-semibold tracking-tight text-foreground">The comparison will land here.</h2>
+                <p className="mt-3 max-w-md text-sm leading-relaxed">
                   Add a balance, an APR, and a monthly amount. You&apos;ll see months to debt-free, a chart, the
                   schedule, and a place for your Grok game plan.
                 </p>
@@ -283,16 +288,22 @@ export function Planner({ communityUrl }: { communityUrl: string | null }) {
         </div>
       </main>
 
-      <footer className="no-print border-t border-line">
-        <div className="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-6 text-sm text-muted sm:px-6">
-          <p>Educational tool, not financial advice. Your numbers stay in this browser unless you ask Grok for a plan.</p>
-          <p>
+      <footer className="no-print border-t border-border bg-background">
+        <div className="mx-auto flex max-w-3xl flex-col items-center gap-4 px-6 py-12 text-center text-sm">
+          <p className="text-foreground">Done Owing is a Majestic Freedom project.</p>
+          <p className="leading-relaxed text-muted-foreground">
+            Educational tool, not financial advice. Your numbers stay in this browser unless you ask Grok for a plan.
+          </p>
+          <p className="leading-relaxed text-muted-foreground">
             The game plan is written by Grok. Done Owing was built with Grok Build. Payoff math does not leave this page
             except as the calculated summary sent for that plan.
           </p>
-          <div className="flex flex-wrap items-center gap-4">
-            <CommunityLink href={communityUrl} className="font-semibold text-pine underline decoration-pine/30 underline-offset-4" />
-            <button type="button" onClick={reset} className="font-semibold text-ink">
+          <div className="flex flex-wrap items-center justify-center gap-4">
+            <CommunityLink
+              href={communityUrl}
+              className="font-semibold text-accent underline decoration-accent/40 underline-offset-4 hover:text-accent-hover"
+            />
+            <button type="button" onClick={reset} className="font-semibold text-foreground">
               Reset saved cards
             </button>
           </div>
@@ -303,15 +314,5 @@ export function Planner({ communityUrl }: { communityUrl: string | null }) {
 }
 
 function FieldError({ children }: { children: string }) {
-  return <span className="mt-1 block text-sm text-clay">{children}</span>;
-}
-
-function Mark() {
-  return (
-    <svg width="42" height="42" viewBox="0 0 42 42" aria-hidden="true" className="shrink-0">
-      <rect width="42" height="42" rx="13" fill="#1f5c4e" />
-      <path d="M8 28c5.5-9 20.5-9 26 0" fill="none" stroke="#f4efe6" strokeWidth="2" />
-      <circle cx="21" cy="15" r="2.4" fill="#e6c48a" />
-    </svg>
-  );
+  return <span className="mt-1 block text-sm text-danger">{children}</span>;
 }
