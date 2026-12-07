@@ -8,6 +8,7 @@ import { formatLongDate, formatMonthYear } from "@/lib/dates";
 import { buildGrokSummary } from "@/lib/grok";
 import { formatApr, formatMoney } from "@/lib/money";
 import type { PlanComparison, Simulation } from "@/lib/payoff";
+import { strategyComparison, strategyCopy, type ChoosableStrategy } from "@/lib/strategy-copy";
 
 const PREVIEW_ROWS = 18;
 
@@ -64,10 +65,20 @@ export function ResultsView({
         </ul>
       </section>
 
-      <div className="grid gap-4 sm:grid-cols-2">
-        <MethodCard plan={plan} strategy="avalanche" active={detail === "avalanche"} onSelect={() => setPicked({ signature, strategy: "avalanche" })} />
-        <MethodCard plan={plan} strategy="snowball" active={detail === "snowball"} onSelect={() => setPicked({ signature, strategy: "snowball" })} />
-      </div>
+      <section aria-labelledby="method-choice">
+        <h3 id="method-choice" className="font-heading text-2xl font-semibold tracking-tight">
+          Choose a method
+        </h3>
+        <p className="mt-1 max-w-2xl text-sm leading-relaxed text-muted-foreground">
+          Both pay the minimum on every card that still has a balance. Whatever is left goes to one card. The
+          notes below describe the math. They are not financial advice.
+        </p>
+        <p className="mt-3 max-w-2xl text-sm leading-relaxed text-foreground">{strategyComparison(plan.avalanche, plan.snowball)}</p>
+        <div className="mt-4 grid gap-4 sm:grid-cols-2">
+          <MethodCard plan={plan} strategy="avalanche" active={detail === "avalanche"} onSelect={() => setPicked({ signature, strategy: "avalanche" })} />
+          <MethodCard plan={plan} strategy="snowball" active={detail === "snowball"} onSelect={() => setPicked({ signature, strategy: "snowball" })} />
+        </div>
+      </section>
 
       <BalanceChart avalanche={plan.avalanche} snowball={plan.snowball} />
       <Timeline plan={plan} simulation={simulation} />
@@ -248,42 +259,64 @@ function MethodCard({
   onSelect,
 }: {
   plan: PlanComparison;
-  strategy: "avalanche" | "snowball";
+  strategy: ChoosableStrategy;
   active: boolean;
   onSelect: () => void;
 }) {
   const sim = strategy === "avalanche" ? plan.avalanche : plan.snowball;
-  const title = strategy === "avalanche" ? "Avalanche" : "Snowball";
-  const detail = strategy === "avalanche" ? "Highest APR first" : "Lowest balance first";
+  const copy = strategyCopy[strategy];
   const recommended = plan.recommended === strategy;
   return (
-    <button
-      type="button"
-      onClick={onSelect}
-      aria-pressed={active}
-      className={`rounded-xl border p-6 text-left transition duration-200 ${
+    <article
+      className={`flex flex-col rounded-xl border p-6 transition duration-200 ${
         active ? "border-primary bg-background shadow-[0_0_0_1px_var(--color-primary)]" : "border-border bg-surface hover:border-primary/40"
       }`}
     >
-      <div>
-        <p className="font-heading text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">{detail}</p>
-        <p
-          className={`mt-1 font-heading text-xs font-semibold uppercase tracking-[0.14em] text-accent ${recommended ? "" : "invisible"}`}
-          aria-hidden={recommended ? undefined : true}
-        >
-          Least interest
+      <button
+        type="button"
+        onClick={onSelect}
+        aria-pressed={active}
+        className="w-full text-left"
+      >
+        <div>
+          <p className="font-heading text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">{copy.detail}</p>
+          <p
+            className={`mt-1 font-heading text-xs font-semibold uppercase tracking-[0.14em] text-accent ${recommended ? "" : "invisible"}`}
+            aria-hidden={recommended ? undefined : true}
+          >
+            Least interest
+          </p>
+        </div>
+        <p className="mt-3 font-heading text-2xl font-semibold tracking-tight">{copy.title}</p>
+        <p className="mt-2 text-lg">{outcome(sim)}</p>
+        <p className="mt-1 text-sm text-muted-foreground">
+          {sim.debtFreeDate ? formatLongDate(sim.debtFreeDate) : "No debt-free date"}
         </p>
+        <p className="mt-3 text-sm">
+          {sim.payoffMonths == null ? "Interest while simulated" : "Total interest"}{" "}
+          <span className="font-semibold">{formatMoney(sim.totalInterestCents)}</span>
+        </p>
+      </button>
+      <div id={`${strategy}-notes`} className="mt-4 space-y-3 border-t border-border pt-4 text-sm leading-relaxed">
+        <p>{copy.meaning}</p>
+        <div>
+          <p className="font-heading text-xs font-semibold uppercase tracking-[0.14em] text-accent">Pros</p>
+          <ul className="mt-2 list-disc space-y-1 pl-4 text-muted-foreground">
+            {copy.pros.map((item) => (
+              <li key={item}>{item}</li>
+            ))}
+          </ul>
+        </div>
+        <div>
+          <p className="font-heading text-xs font-semibold uppercase tracking-[0.14em] text-gold">Cons</p>
+          <ul className="mt-2 list-disc space-y-1 pl-4 text-muted-foreground">
+            {copy.cons.map((item) => (
+              <li key={item}>{item}</li>
+            ))}
+          </ul>
+        </div>
       </div>
-      <h3 className="mt-3 font-heading text-2xl font-semibold tracking-tight">{title}</h3>
-      <p className="mt-2 text-lg">{outcome(sim)}</p>
-      <p className="mt-1 text-sm text-muted-foreground">
-        {sim.debtFreeDate ? formatLongDate(sim.debtFreeDate) : "No debt-free date"}
-      </p>
-      <p className="mt-3 text-sm">
-        {sim.payoffMonths == null ? "Interest while simulated" : "Total interest"}{" "}
-        <span className="font-semibold">{formatMoney(sim.totalInterestCents)}</span>
-      </p>
-    </button>
+    </article>
   );
 }
 
